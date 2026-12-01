@@ -182,3 +182,70 @@
     border-right-color: var(--border);
   }
 }
+
+.app-navigation {
+  display: flex;
+  gap: 8px;
+  padding: 12px 18px;
+  background: #0f172a;
+}
+.app-navigation button,
+.personal-header button,
+.personal-card button,
+.personal-tabs button,
+.personal-actions button {
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 12px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+.app-navigation button { background: #334155; color: #fff; }
+.app-navigation button.active { background: #2563eb; }
+
+.personal-page {
+  min-height: 100vh;
+  padding: 24px;
+  background: #f1f5f9;
+  color: #1e293b;
+  text-align: left;
+}
+.personal-header,
+.personal-tabs,
+.personal-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.personal-header { justify-content: space-between; margin-bottom: 16px; }
+.personal-header h1 { margin: 0; }
+.personal-header p { color: #64748b; }
+.personal-header button { background: #0369a1; color: #fff; }
+.personal-tabs { margin-bottom: 16px; }
+.personal-tabs button { background: #e2e8f0; color: #334155; }
+.personal-tabs button.active { background: #0f172a; color: #fff; }
+.personal-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; }
+.personal-card { padding: 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; }
+.personal-card h2 { margin-top: 0; }
+.personal-card label { display: grid; gap: 6px; margin: 12px 0; color: #475569; font-size: 13px; }
+.personal-card input,
+.personal-card select { min-height: 38px; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; }
+.personal-card button { background: #1d4ed8; color: #fff; }
+.personal-table-card { min-width: 0; }
+.personal-table-wrapper { overflow-x: auto; }
+.personal-table-card table { width: 100%; border-collapse: collapse; }
+.personal-table-card th,
+.personal-table-card td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
+.personal-actions button { padding: 6px 8px; background: #e2e8f0; color: #334155; }
+.personal-actions button.danger { background: #fee2e2; color: #991b1b; }
+.personal-message,
+.personal-error,
+.personal-device { margin: 12px 0; padding: 10px 12px; border-radius: 8px; }
+.personal-message { background: #dcfce7; color: #166534; }
+.personal-error { background: #fee2e2; color: #991b1b; }
+.personal-device { background: #e0f2fe; color: #075985; }
+
+@media (max-width: 900px) {
+  .personal-grid { grid-template-columns: 1fr; }
+}

@@ -14,12 +14,13 @@ Descripción: Emulador en software del terminal biométrico Hikvision DS-K1A8503
 """
 
 import uvicorn
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, Response, Request, HTTPException
 from datetime import datetime
+import xml.etree.ElementTree as ET
 
 # Instancia principal del servidor simulador
 App_Servidor = FastAPI(
-    title="Simulador Hikvision DS-K1A8503MF-B",
+    title="Simulador Hikvision DS-K1T344MBFWX-E1",
     description="Servidor Mock de ISAPI para pruebas del Módulo 3",
     version="1.0.0"
 )
@@ -28,14 +29,17 @@ App_Servidor = FastAPI(
 Xml_Informacion_Dispositivo = """<?xml version="1.0" encoding="UTF-8"?>
 <DeviceInfo version="2.0" xmlns="http://www.isapi.org/ver20/XMLSchema">
     <deviceName>Terminal_Entrada_Principal</deviceName>
-    <deviceID>DS-K1A8503MF-B</deviceID>
-    <model>DS-K1A8503MF-B</model>
-    <serialNumber>J79190080</serialNumber>
+    <deviceID>DS-K1T344MBFWX-E1</deviceID>
+    <model>DS-K1T344MBFWX-E1</model>
+    <serialNumber>GF9798887</serialNumber>
     <macAddress>44:19:b6:aa:bb:cc</macAddress>
     <firmwareVersion>V1.3.4</firmwareVersion>
     <supportAttendanceStatus>true</supportAttendanceStatus>
 </DeviceInfo>
 """
+
+# Almacenamiento en memoria de personas
+Personas_Mock: dict[int, dict[str, str | int | bool]] = {}
 
 @App_Servidor.get("/ISAPI/System/deviceInfo")
 def Obtener_Info_Dispositivo():
@@ -79,6 +83,51 @@ def Consultar_Eventos_Acs():
         }
     }
     return Respuesta_Eventos
+
+
+@App_Servidor.post("/ISAPI/AccessControl/UserInfo/SetUp")
+async def Configurar_Persona_Mock(request: Request):
+    """Summary: Simula alta o actualización administrativa de una persona."""
+
+    texto_xml = await request.body()
+    try:
+        raiz = ET.fromstring(texto_xml)
+        numero = int(raiz.findtext("employeeNo") or "0")
+        nombre = raiz.findtext("name") or ""
+        estado = raiz.findtext("status") or "valid"
+    except (ET.ParseError, ValueError):
+        raise HTTPException(status_code=400, detail="Payload XML inválido")
+
+    if numero <= 0:
+        raise HTTPException(status_code=400, detail="employeeNo inválido")
+
+    Personas_Mock[numero] = {
+        "employeeNo": numero,
+        "name": nombre,
+        "status": estado,
+        "fingerprintConfigured": False,
+    }
+    return Response(status_code=200, media_type="application/xml", content='<ResponseStatus version="2.0"><statusCode>1</statusCode><statusString>OK</statusString></ResponseStatus>')
+
+
+@App_Servidor.post("/ISAPI/AccessControl/UserInfo/Delete")
+async def Eliminar_Persona_Mock(request: Request):
+    """Summary: Simula eliminación de una persona por employeeNo."""
+
+    texto_xml = await request.body()
+    try:
+        raiz = ET.fromstring(texto_xml)
+        numeros = [int(element.text) for element in raiz.findall(".//employeeNo") if element.text]
+    except (ET.ParseError, ValueError):
+        raise HTTPException(status_code=400, detail="Payload XML inválido")
+
+    if not numeros:
+        raise HTTPException(status_code=400, detail="employeeNo requerido")
+
+    for numero in numeros:
+        Personas_Mock.pop(numero, None)
+
+    return Response(status_code=200, media_type="application/xml", content='<ResponseStatus version="2.0"><statusCode>1</statusCode><statusString>OK</statusString></ResponseStatus>')
 
 
 if __name__ == "__main__":

@@ -47,6 +47,12 @@ class Horario(Base):
     nombre_horario: Mapped[str] = mapped_column(String, nullable=False)
     hora_entrada_teorica: Mapped[time] = mapped_column(Time, nullable=False)
     hora_salida_teorica: Mapped[time] = mapped_column(Time, nullable=False)
+    minutos_tolerancia: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=15,
+        server_default=text("15"),
+    )
 
 
 class Empleado(Base):
@@ -63,6 +69,12 @@ class Empleado(Base):
     )
     cargo_id: Mapped[int] = mapped_column(ForeignKey("cargo.id"), nullable=False)
     horario_id: Mapped[int] = mapped_column(ForeignKey("horario.id"), nullable=False)
+    activo: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=text("true"),
+    )
 
     cargo: Mapped[Cargo] = relationship()
     horario: Mapped[Horario] = relationship()

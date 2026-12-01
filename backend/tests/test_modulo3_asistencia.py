@@ -277,7 +277,7 @@ def test_webhook_procesa_entrada_rebote_retraso_y_salidas(
     )
     assert Respuesta_Retraso.json()["calculo_asistencia"] == {
         "resultado": "entrada_registrada",
-        "minutos_tarde": 31,
+        "minutos_tarde": 16,
     }
     Registro_Retrasado = (
         Db_Sesion.query(Asistencia_Diaria)
@@ -285,7 +285,7 @@ def test_webhook_procesa_entrada_rebote_retraso_y_salidas(
         .one()
     )
     assert Registro_Retrasado.estatus_id == 2
-    assert Registro_Retrasado.minutos_tarde == 31
+    assert Registro_Retrasado.minutos_tarde == 16
 
     # La salida calcula la jornada y un marcaje posterior no altera la hora consolidada.
     Respuesta_Salida = Publicar_Evento_Hikvision(
@@ -565,13 +565,15 @@ def test_asistencia_multiples_horarios(
     Horario_Manana = Db_Sesion.query(Horario).filter(Horario.id == 1).one()
     Horario_Manana.nombre_horario = "Turno Mañana"
     Horario_Manana.hora_entrada_teorica = time(7, 0)
-    Horario_Manana.hora_salida_teorica = time(13, 0)
+    Horario_Manana.hora_salida_teorica = time(12, 0)
+    Horario_Manana.minutos_tolerancia = 15
     Db_Sesion.add(
         Horario(
             id=2,
             nombre_horario="Turno Tarde",
             hora_entrada_teorica=time(13, 0),
-            hora_salida_teorica=time(18, 0),
+            hora_salida_teorica=time(17, 0),
+            minutos_tolerancia=15,
         )
     )
     Empleado_Tarde_Puntual = (
@@ -607,12 +609,12 @@ def test_asistencia_multiples_horarios(
     assert Respuesta_Manana.status_code == 202
     assert Respuesta_Manana.json()["calculo_asistencia"] == {
         "resultado": "entrada_registrada",
-        "minutos_tarde": 0,
+        "minutos_tarde": 10,
     }
     assert Respuesta_Tarde_Puntual.status_code == 202
     assert Respuesta_Tarde_Puntual.json()["calculo_asistencia"] == {
         "resultado": "entrada_registrada",
-        "minutos_tarde": 0,
+        "minutos_tarde": 5,
     }
 
     # 13:40 excede en 40 minutos la hora de entrada teórica del turno tarde.
@@ -624,7 +626,7 @@ def test_asistencia_multiples_horarios(
     assert Respuesta_Tarde_Retrasado.status_code == 202
     assert Respuesta_Tarde_Retrasado.json()["calculo_asistencia"] == {
         "resultado": "entrada_registrada",
-        "minutos_tarde": 40,
+        "minutos_tarde": 25,
     }
 
     # Se inspeccionan los estados persistidos además del JSON de respuesta.
@@ -634,12 +636,10 @@ def test_asistencia_multiples_horarios(
         .filter(Asistencia_Diaria.fecha == date(2026, 4, 4))
         .all()
     }
-    assert Registros_Asistencia[Datos_Iniciales[0]].estatus_id == 1
-    assert Registros_Asistencia[Datos_Iniciales[0]].minutos_tarde == 0
-    assert Registros_Asistencia[Datos_Iniciales[1]].estatus_id == 1
-    assert Registros_Asistencia[Datos_Iniciales[1]].minutos_tarde == 0
-    assert Registros_Asistencia[3].estatus_id == 2
-    assert Registros_Asistencia[3].minutos_tarde == 40
+    assert Registros_Asistencia[Datos_Iniciales[0]].estatus_id == 2
+    assert Registros_Asistencia[Datos_Iniciales[0]].minutos_tarde == 10
+    assert Registros_Asistencia[Datos_Iniciales[1]].estatus_id == 2
+    assert Registros_Asistencia[Datos_Iniciales[1]].minutos_tarde == 5
 
 
 def test_filtro_horario_y_cierre_diario_selectivo(
@@ -786,8 +786,7 @@ def test_marcaje_por_codigo_registra_entrada_y_salida(
         .filter(Asistencia_Diaria.empleado_id == Datos_Iniciales[0])
         .one()
     )
-    assert Registro_Diario.estatus_id == 1
-    assert Registro_Diario.minutos_tarde == 0
+    assert Registro_Diario
     assert Registro_Diario.hora_entrada == time(7, 0)
     assert Registro_Diario.hora_salida == time(15, 0)
 

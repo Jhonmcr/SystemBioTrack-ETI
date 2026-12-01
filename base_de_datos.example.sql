@@ -32,7 +32,8 @@ CREATE TABLE horario ( -- Crea la tabla 'horario'
     id SERIAL PRIMARY KEY, -- ID único autoincremental para el horario
     nombre_horario VARCHAR NOT NULL, -- Nombre descriptivo del turno u horario
     hora_entrada_teorica TIME NOT NULL, -- Define la hora de entrada en formato de tiempo
-    hora_salida_teorica TIME NOT NULL -- Define la hora de salida en formato de tiempo
+    hora_salida_teorica TIME NOT NULL, -- Define la hora de salida en formato de tiempo
+    minutos_tolerancia INTEGER NOT NULL DEFAULT 15 -- Define los minutos permitidos antes de considerar retardo
 );
 
 CREATE TABLE empleado ( -- Crea la tabla 'empleado'
@@ -42,7 +43,8 @@ CREATE TABLE empleado ( -- Crea la tabla 'empleado'
     cedula VARCHAR UNIQUE NOT NULL, -- Cédula única del empleado, no puede repetirse
     id_empleado_biometrico INTEGER UNIQUE, -- ID asignado en el reloj biométrico compatible con ISAPI/HTTP, debe ser único
     cargo_id INTEGER NOT NULL, -- Guarda el ID del cargo asignado
-    horario_id INTEGER NOT NULL -- Guarda el ID del horario asignado
+    horario_id INTEGER NOT NULL, -- Guarda el ID del horario asignado
+    activo BOOLEAN NOT NULL DEFAULT true -- Indica si el empleado está activo
 );
 
 -- ==========================================
@@ -119,6 +121,6 @@ ALTER TABLE ausencia ADD FOREIGN KEY (aprobado_por_usuario_id) REFERENCES usuari
 
 INSERT INTO rol (id, nombre_rol) VALUES (1, 'Superadmin'), (2, 'Administrador'), (3, 'Operador'), (4, 'Dirección'); -- Define gestión global, administración institucional, operación diaria y dirección
 INSERT INTO cargo (id, nombre_cargo) VALUES (1, 'Administrativo'), (2, 'Docente'), (3, 'Obrero'); -- Inserta los tres cargos básicos
-INSERT INTO horario (id, nombre_horario, hora_entrada_teorica, hora_salida_teorica) VALUES (1, 'Mañana', '07:00:00', '13:00:00'), (2, 'Tarde', '13:00:00', '18:00:00'), (3, 'Mixto', '08:00:00', '16:00:00'); -- Inserta los turnos predefinidos
+INSERT INTO horario (id, nombre_horario, hora_entrada_teorica, hora_salida_teorica, minutos_tolerancia) VALUES (1, 'Mañana', '07:00:00', '12:00:00', 15), (2, 'Tarde', '13:00:00', '17:00:00', 15), (3, 'Mixto', '08:00:00', '16:00:00', 15); -- Inserta los turnos predefinidos
 INSERT INTO estatus_asistencia (id, nombre_estatus) VALUES (1, 'A Tiempo'), (2, 'Retrasado'), (3, 'Inasistente'); -- Inserta las calificaciones de asistencia
 INSERT INTO tipo_ausencia (id, nombre_tipo) VALUES (1, 'Justificativo'), (2, 'Permiso'), (3, 'Reposo'), (4, 'Falta Injustificada'); -- Inserta los tipos de inasistencias

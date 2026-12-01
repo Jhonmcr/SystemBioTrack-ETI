@@ -14,6 +14,13 @@ class Settings(BaseSettings):
     environment: str = "development"
     debug: bool = False
     database_url: str = "postgresql+psycopg2://postgres:postgres@localhost:5432/systembiotrack_db"  # Guarda la URL de conexión a PostgreSQL.
+    biometric_ip: str = "127.0.0.1"
+    biometric_port: int = 80
+    biometric_user: str = "admin"
+    biometric_pass: str = ""
+    biometric_timeout: int = 8
+    hikvision_mode: str = "mock"
+    hikvision_mock_url: str = "http://127.0.0.1:8080"
 
     # El archivo .env puede contener variables de otros componentes del backend.
     model_config = SettingsConfigDict(

@@ -74,6 +74,12 @@ def Procesar_Marcaje_En_Tiempo_Real(
             f"no existe en tabla empleado. | Método: {Tipo_Marcaje}"
         )
         return {"resultado": "empleado_no_encontrado"}
+    if not Empleado_Encontrado.activo:
+        print(
+            f"[ADVERTENCIA] Empleado #{Empleado_Encontrado.id} inactivo. "
+            f"Marcaje ignorado. | Método: {Tipo_Marcaje}"
+        )
+        return {"resultado": "empleado_inactivo"}
 
     # Si falta el horario asignado, se mantiene el horario institucional existente.
     Horario_Asignado = (
@@ -86,7 +92,9 @@ def Procesar_Marcaje_En_Tiempo_Real(
         if Horario_Asignado
         else time(7, 0, 0)
     )
-    Tolerancia_Minutos = 30
+    Tolerancia_Minutos = (
+        Horario_Asignado.minutos_tolerancia if Horario_Asignado else 15
+    )
 
     # El registro diario determina si el evento inicializa una entrada o completa la salida.
     Registro_Asistencia = (
@@ -113,8 +121,12 @@ def Procesar_Marcaje_En_Tiempo_Real(
             Minutos_Tarde = 0
         else:
             Id_Estatus = 2
-            Segundos_Retraso = Segundos_Marcaje - Segundos_Teoricos
-            Minutos_Tarde = (Segundos_Retraso + 59) // 60
+            Segundos_Retraso = (
+                Segundos_Marcaje
+                - Segundos_Teoricos
+                - Tolerancia_Minutos * 60
+            )
+            Minutos_Tarde = max(0, (Segundos_Retraso + 59) // 60)
 
         # La validación anticipada convierte un estatus semilla faltante en un error explícito.
         Estatus_Encontrado = (
