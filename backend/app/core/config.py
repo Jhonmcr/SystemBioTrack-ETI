@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     debug: bool = False
     database_url: str = "postgresql+psycopg2://postgres:postgres@localhost:5432/systembiotrack_db"  # Guarda la URL de conexión a PostgreSQL.
 
+    jwt_secret_key: str = "clave-secreta-systembiotrack-2026"
+    jwt_algorithm: str = "HS256"
+    jwt_expire_minutes: int = 480
+    
     # El archivo .env puede contener variables de otros componentes del backend.
     model_config = SettingsConfigDict(
         env_file=".env",

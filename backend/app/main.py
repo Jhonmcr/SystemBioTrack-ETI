@@ -10,7 +10,8 @@ app = FastAPI(title="SystemBioTrack ETI API", version="1.0.0", description="Back
 # Se limita CORS al origen local de Vite y a los métodos/cabeceras usados por la API.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["http://localhost:5173",
+        "http://127.0.0.1:5173",],
     allow_methods=["GET", "POST", "PATCH"],
     allow_headers=["Authorization", "Content-Type"],
 )
@@ -25,3 +26,7 @@ app.include_router(Router_Hikvision, prefix="/api/v1", tags=["hikvision"])  # Re
 def health_check() -> dict[str, str]:  # Retorna estado básico del servicio para monitoreo.
     """Summary: Devuelve el estado básico de salud del servicio."""
     return {"status": "ok", "service": "systembiotrack-api"}  # Devuelve un payload minimalista para validación operativa.
+
+from app.api.v1.routes import Router_Asistencia, Router_Ausencias, Router_Auth, Router_Hikvision, Router_Usuarios
+# ...
+app.include_router(Router_Auth, prefix="/api/v1", tags=["auth"])
