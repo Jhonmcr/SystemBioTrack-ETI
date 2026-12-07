@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware  # Habilita llamadas del fron
 from app.api.v1.routes import (
     Router_Asistencia,
     Router_Ausencias,
+    Router_Auth,
     Router_Hikvision,
     Router_Personal,
     Router_Usuarios,
@@ -13,10 +14,10 @@ from app.api.v1.routes import (
 
 app = FastAPI(title="SystemBioTrack ETI API", version="1.0.0", description="Backend modular para asistencia escolar y biometría.")  # Crea la instancia principal de FastAPI con metadata del proyecto.
 
-# Se limita CORS al origen local de Vite y a los métodos/cabeceras usados por la API.
+# Se admite el origen local de Vite por nombre de host y por dirección IP.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
@@ -24,6 +25,7 @@ app.add_middleware(
 app.include_router(Router_Asistencia, prefix="/api/v1", tags=["attendance"])  # Registra los endpoints de consulta de asistencia bajo la versión v1.
 app.include_router(Router_Ausencias, prefix="/api/v1", tags=["absences"])  # Registra los endpoints de permisos y justificativos bajo la versión v1.
 app.include_router(Router_Usuarios, prefix="/api/v1", tags=["users"])  # Registra los endpoints de gestión local de usuarios bajo la versión v1.
+app.include_router(Router_Auth, prefix="/api/v1", tags=["auth"])  # Registra los endpoints de autenticación bajo la versión v1.
 app.include_router(Router_Personal, prefix="/api/v1", tags=["personal"])  # Registra los endpoints de gestión de personal bajo la versión v1.
 app.include_router(Router_Hikvision, prefix="/api/v1", tags=["hikvision"])  # Registra el webhook de eventos biométricos bajo la versión v1.
 

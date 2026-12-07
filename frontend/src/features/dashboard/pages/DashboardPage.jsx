@@ -7,6 +7,8 @@ import DashboardFilters from '../components/DashboardFilters'
 import DashboardKpiCards from '../components/DashboardKpiCards'
 import ReportExportActions from '../components/ReportExportActions'
 import TardinessReportTable from '../components/TardinessReportTable'
+import { LogoutButton } from "../../../components/LogoutButton";
+import { useAuth } from '../../../context/AuthContext'
 import {
   getDashboardSummary,
   getTardinessReport,
@@ -256,6 +258,7 @@ function DashboardDataView({ filters }) {
  */
 export default function DashboardPage() {
   const [filters, setFilters] = useState(getDefaultFilters)
+  const { usuario } = useAuth()
 
   /** Summary: Restablece el formulario y los datos al rango predeterminado. */
   function resetFilters() {
@@ -272,9 +275,24 @@ export default function DashboardPage() {
           <h1>Dashboard Estadístico y Reportes</h1>
           <p className="dashboard-intro">
             Asistencia, ausentismo y llegadas tardías del personal.
+            {usuario && (
+              <>
+                {' · '}
+                <strong>
+                  {usuario.empleado?.nombre} {usuario.empleado?.apellido}
+                </strong>{' '}
+                ({usuario.nombre_rol})
+              </>
+            )}
           </p>
         </div>
-        <ReportExportActions filters={filters} />
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          <ReportExportActions filters={filters} />
+          <LogoutButton className="dashboard-button dashboard-button--secondary">
+            Cerrar sesión
+          </LogoutButton>
+        </div>
       </header>
 
       <DashboardFilters

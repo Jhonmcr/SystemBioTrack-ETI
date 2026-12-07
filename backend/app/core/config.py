@@ -22,6 +22,10 @@ class Settings(BaseSettings):
     hikvision_mode: str = "mock"
     hikvision_mock_url: str = "http://127.0.0.1:8080"
 
+    jwt_secret_key: str = "clave-secreta-systembiotrack-2026"
+    jwt_algorithm: str = "HS256"
+    jwt_expire_minutes: int = 480
+    
     # El archivo .env puede contener variables de otros componentes del backend.
     model_config = SettingsConfigDict(
         env_file=".env",
