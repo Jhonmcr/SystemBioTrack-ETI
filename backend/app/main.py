@@ -28,7 +28,6 @@ app.include_router(Router_Usuarios, prefix="/api/v1", tags=["users"])  # Registr
 app.include_router(Router_Auth, prefix="/api/v1", tags=["auth"])  # Registra los endpoints de autenticación bajo la versión v1.
 app.include_router(Router_Personal, prefix="/api/v1", tags=["personal"])  # Registra los endpoints de gestión de personal bajo la versión v1.
 app.include_router(Router_Hikvision, prefix="/api/v1", tags=["hikvision"])  # Registra el webhook de eventos biométricos bajo la versión v1.
-app.include_router(Router_Auth, prefix="/api/v1", tags=["auth"])  # Registra los endpoints de autenticación bajo la versión v1.
 
 
 @app.get("/health")  # Define endpoint de salud para verificar que la app responde correctamente.

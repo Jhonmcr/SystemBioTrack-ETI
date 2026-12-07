@@ -66,4 +66,4 @@ npm run dev
 ### Terminal 2: Para el servidor de datos (Backend)
 cd backend
 venv\Scripts\activate
-uvicorn main:app --reload
+uvicorn app.main:app --reload

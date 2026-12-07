@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AuthContext } from "./authContext";
+import { AuthContext } from "./authContext.js";
 import { apiFetch } from "../services/api";
 
 export function AuthProvider({ children }) {
