@@ -34,19 +34,27 @@ from app.services.personal_service import (
     listar_horarios,
     obtener_empleado,
 )
+from app.middleware.auth_middleware import requerir_roles
 
 Router_Personal = APIRouter()
 
 
 @Router_Personal.get("/cargos", response_model=list[CargoRead])
-def Obtener_Cargos(Db_Sesion: Session = Depends(get_db)) -> list[CargoRead]:
+def Obtener_Cargos(
+    Db_Sesion: Session = Depends(get_db),
+    usuario=Depends(requerir_roles("Superadmin", "Administrador")),
+) -> list[CargoRead]:
     """Summary: Lista cargos institucionales."""
 
     return [CargoRead.model_validate(item) for item in listar_cargos(Db_Sesion)]
 
 
 @Router_Personal.post("/cargos", response_model=CargoRead, status_code=status.HTTP_201_CREATED)
-def Crear_Cargo(datos: CargoCreate, Db_Sesion: Session = Depends(get_db)) -> CargoRead:
+def Crear_Cargo(
+    datos: CargoCreate,
+    Db_Sesion: Session = Depends(get_db),
+    usuario=Depends(requerir_roles("Superadmin", "Administrador")),
+) -> CargoRead:
     """Summary: Crea Administrativo o Docente."""
 
     try:
@@ -56,7 +64,12 @@ def Crear_Cargo(datos: CargoCreate, Db_Sesion: Session = Depends(get_db)) -> Car
 
 
 @Router_Personal.patch("/cargos/{cargo_id}", response_model=CargoRead)
-def Actualizar_Cargo(cargo_id: int, datos: CargoUpdate, Db_Sesion: Session = Depends(get_db)) -> CargoRead:
+def Actualizar_Cargo(
+    cargo_id: int,
+    datos: CargoUpdate,
+    Db_Sesion: Session = Depends(get_db),
+    usuario=Depends(requerir_roles("Superadmin", "Administrador")),
+) -> CargoRead:
     """Summary: Actualiza parcialmente un cargo."""
 
     if datos.nombre_cargo is None:
@@ -70,14 +83,21 @@ def Actualizar_Cargo(cargo_id: int, datos: CargoUpdate, Db_Sesion: Session = Dep
 
 
 @Router_Personal.get("/horarios", response_model=list[HorarioRead])
-def Obtener_Horarios(Db_Sesion: Session = Depends(get_db)) -> list[HorarioRead]:
+def Obtener_Horarios(
+    Db_Sesion: Session = Depends(get_db),
+    usuario=Depends(requerir_roles("Superadmin", "Administrador")),
+) -> list[HorarioRead]:
     """Summary: Lista horarios laborales."""
 
     return [HorarioRead.model_validate(item) for item in listar_horarios(Db_Sesion)]
 
 
 @Router_Personal.post("/horarios", response_model=HorarioRead, status_code=status.HTTP_201_CREATED)
-def Crear_Horario(datos: HorarioCreate, Db_Sesion: Session = Depends(get_db)) -> HorarioRead:
+def Crear_Horario(
+    datos: HorarioCreate,
+    Db_Sesion: Session = Depends(get_db),
+    usuario=Depends(requerir_roles("Superadmin", "Administrador")),
+) -> HorarioRead:
     """Summary: Crea un horario y su tolerancia."""
 
     try:
@@ -87,7 +107,12 @@ def Crear_Horario(datos: HorarioCreate, Db_Sesion: Session = Depends(get_db)) ->
 
 
 @Router_Personal.patch("/horarios/{horario_id}", response_model=HorarioRead)
-def Actualizar_Horario(horario_id: int, datos: HorarioUpdate, Db_Sesion: Session = Depends(get_db)) -> HorarioRead:
+def Actualizar_Horario(
+    horario_id: int,
+    datos: HorarioUpdate,
+    Db_Sesion: Session = Depends(get_db),
+    usuario=Depends(requerir_roles("Superadmin", "Administrador")),
+) -> HorarioRead:
     """Summary: Actualiza parcialmente un horario."""
 
     try:
@@ -102,6 +127,7 @@ def Actualizar_Horario(horario_id: int, datos: HorarioUpdate, Db_Sesion: Session
 def Obtener_Empleados(
     solo_activos: bool = Query(default=False),
     Db_Sesion: Session = Depends(get_db),
+    usuario=Depends(requerir_roles("Superadmin", "Administrador")),
 ) -> list[EmpleadoRead]:
     """Summary: Lista empleados con opción de excluir bajas."""
 
@@ -109,7 +135,11 @@ def Obtener_Empleados(
 
 
 @Router_Personal.get("/empleados/{empleado_id}", response_model=EmpleadoRead)
-def Obtener_Empleado(empleado_id: int, Db_Sesion: Session = Depends(get_db)) -> EmpleadoRead:
+def Obtener_Empleado(
+    empleado_id: int,
+    Db_Sesion: Session = Depends(get_db),
+    usuario=Depends(requerir_roles("Superadmin", "Administrador")),
+) -> EmpleadoRead:
     """Summary: Consulta un empleado por identificador interno."""
 
     try:
@@ -119,7 +149,11 @@ def Obtener_Empleado(empleado_id: int, Db_Sesion: Session = Depends(get_db)) -> 
 
 
 @Router_Personal.post("/empleados", response_model=EmpleadoRead, status_code=status.HTTP_201_CREATED)
-def Crear_Empleado(datos: EmpleadoCreate, Db_Sesion: Session = Depends(get_db)) -> EmpleadoRead:
+def Crear_Empleado(
+    datos: EmpleadoCreate,
+    Db_Sesion: Session = Depends(get_db),
+    usuario=Depends(requerir_roles("Superadmin", "Administrador")),
+) -> EmpleadoRead:
     """Summary: Crea empleado y deriva el ID biométrico desde la cédula."""
 
     try:
@@ -129,8 +163,13 @@ def Crear_Empleado(datos: EmpleadoCreate, Db_Sesion: Session = Depends(get_db)) 
 
 
 @Router_Personal.patch("/empleados/{empleado_id}", response_model=EmpleadoRead)
-def Actualizar_Empleado(empleado_id: int, datos: EmpleadoUpdate, Db_Sesion: Session = Depends(get_db)) -> EmpleadoRead:
-    """Summary: Actualiza datos o aplica baja lógica sin borrar historial."""
+def Actualizar_Empleado(
+    empleado_id: int,
+    datos: EmpleadoUpdate,
+    Db_Sesion: Session = Depends(get_db),
+    usuario=Depends(requerir_roles("Superadmin", "Administrador")),
+) -> EmpleadoRead:
+    """Summary: Actualiza datos administrativos sin permitir cambiar la cédula."""
 
     try:
         return EmpleadoRead.model_validate(actualizar_empleado(Db_Sesion, empleado_id, datos))
@@ -162,7 +201,9 @@ def _crear_cliente_hikvision() -> HikvisionISAPIClient:
 
 
 @Router_Personal.get("/biometric/device-info", response_model=HikvisionDeviceRead)
-def Obtener_Info_Biometrico() -> HikvisionDeviceRead:
+def Obtener_Info_Biometrico(
+    usuario=Depends(requerir_roles("Superadmin", "Administrador")),
+) -> HikvisionDeviceRead:
     """Summary: Verifica conectividad y obtiene datos técnicos del terminal."""
 
     try:
@@ -181,6 +222,7 @@ def Obtener_Info_Biometrico() -> HikvisionDeviceRead:
 def Sincronizar_Empleado_Biometrico(
     empleado_id: int,
     Db_Sesion: Session = Depends(get_db),
+    usuario=Depends(requerir_roles("Superadmin", "Administrador")),
 ) -> HikvisionSyncRead:
     """Summary: Sincroniza una identidad administrativa con el terminal."""
 
@@ -213,6 +255,7 @@ def Sincronizar_Empleado_Biometrico(
 def Eliminar_Persona_Biometrica(
     empleado_id: int,
     Db_Sesion: Session = Depends(get_db),
+    usuario=Depends(requerir_roles("Superadmin", "Administrador")),
 ) -> dict[str, int | str]:
     """Summary: Elimina explícitamente una persona del terminal por employeeNo."""
 

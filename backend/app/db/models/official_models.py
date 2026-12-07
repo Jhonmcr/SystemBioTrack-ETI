@@ -35,7 +35,7 @@ class Cargo(Base):
     __tablename__ = "cargo"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    nombre_cargo: Mapped[str] = mapped_column(String, nullable=False)
+    nombre_cargo: Mapped[str] = mapped_column(String, nullable=False, unique=True)
 
 
 class Horario(Base):
@@ -44,7 +44,7 @@ class Horario(Base):
     __tablename__ = "horario"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    nombre_horario: Mapped[str] = mapped_column(String, nullable=False)
+    nombre_horario: Mapped[str] = mapped_column(String, nullable=False, unique=True)
     hora_entrada_teorica: Mapped[time] = mapped_column(Time, nullable=False)
     hora_salida_teorica: Mapped[time] = mapped_column(Time, nullable=False)
     minutos_tolerancia: Mapped[int] = mapped_column(

@@ -3,6 +3,7 @@
 
 from collections.abc import Iterator
 from datetime import time
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -11,9 +12,10 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.db.base import Base
-from app.db.models import Cargo, Empleado, Horario
+from app.db.models import Cargo, Empleado, Horario, Rol, Usuario
 from app.db.session import get_db
 from app.main import app as App_Principal
+from app.middleware.auth_middleware import obtener_usuario_actual
 
 
 @pytest.fixture
@@ -49,13 +51,18 @@ def Cliente_Test(Db_Sesion: Session) -> Iterator[TestClient]:
     def proveer_sesion() -> Iterator[Session]:
         yield Db_Sesion
 
+    def proveer_usuario_actual():
+        return SimpleNamespace(rol=SimpleNamespace(nombre_rol="Administrador"))
+
     App_Principal.dependency_overrides[get_db] = proveer_sesion
+    App_Principal.dependency_overrides[obtener_usuario_actual] = proveer_usuario_actual
     cliente = TestClient(App_Principal)
     try:
         yield cliente
     finally:
         cliente.close()
         App_Principal.dependency_overrides.pop(get_db, None)
+        App_Principal.dependency_overrides.pop(obtener_usuario_actual, None)
 
 
 def test_crud_empleado_deriva_identificador_desde_cedula(Cliente_Test: TestClient) -> None:
@@ -161,3 +168,64 @@ def test_cliente_isapi_rechaza_credenciales(monkeypatch: pytest.MonkeyPatch) -> 
 
     with pytest.raises(HikvisionConnectionError, match="Credenciales ISAPI"):
         cliente.device_info()
+
+
+def test_usuario_autenticado_como_administrador(Cliente_Test: TestClient) -> None:
+    """Summary: Confirma que un Administrador puede consultar empleados."""
+
+    respuesta = Cliente_Test.get("/api/v1/empleados")
+    assert respuesta.status_code == 200
+
+
+def test_cedula_duplicada_es_rechazada(Cliente_Test: TestClient) -> None:
+    """Summary: Impide registrar dos empleados con la misma cédula."""
+
+    payload = {
+        "nombre": "Ana",
+        "apellido": "Perez",
+        "cedula": "12345678",
+        "cargo_id": 1,
+        "horario_id": 1,
+    }
+    primera = Cliente_Test.post("/api/v1/empleados", json=payload)
+    segunda = Cliente_Test.post("/api/v1/empleados", json=payload)
+
+    assert primera.status_code == 201
+    assert segunda.status_code == 422
+
+
+def test_actualizacion_rechaza_cedula(Cliente_Test: TestClient) -> None:
+    """Summary: Impide modificar la cédula única de un empleado."""
+
+    crear = Cliente_Test.post("/api/v1/empleados", json={
+        "nombre": "Luis",
+        "apellido": "Mora",
+        "cedula": "11111111",
+        "cargo_id": 1,
+        "horario_id": 1,
+    })
+    empleado_id = crear.json()["id"]
+
+    respuesta = Cliente_Test.patch(
+        f"/api/v1/empleados/{empleado_id}",
+        json={"cedula": "22222222"},
+    )
+    assert respuesta.status_code == 422
+
+
+def test_actualizar_horario_con_rango_invalido(Cliente_Test: TestClient) -> None:
+    """Summary: Impide que la salida sea anterior o igual a la entrada."""
+
+    crear = Cliente_Test.post("/api/v1/horarios", json={
+        "nombre_horario": "Noche",
+        "hora_entrada_teorica": "18:00:00",
+        "hora_salida_teorica": "22:00:00",
+        "minutos_tolerancia": 10,
+    })
+    horario_id = crear.json()["id"]
+
+    respuesta = Cliente_Test.patch(
+        f"/api/v1/horarios/{horario_id}",
+        json={"hora_entrada_teorica": "23:00:00"},
+    )
+    assert respuesta.status_code == 422

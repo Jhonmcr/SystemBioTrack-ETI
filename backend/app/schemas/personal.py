@@ -108,27 +108,16 @@ class EmpleadoCreate(BaseModel):
 
 
 class EmpleadoUpdate(BaseModel):
-    """Summary: Permite actualizar parcialmente un empleado."""
+    """Summary: Permite actualizar datos administrativos sin modificar la cédula."""
+
+    model_config = ConfigDict(extra="forbid")
 
     nombre: str | None = Field(default=None, min_length=1, max_length=100)
     apellido: str | None = Field(default=None, min_length=1, max_length=100)
-    cedula: str | None = Field(default=None, min_length=1, max_length=20)
     cargo_id: int | None = Field(default=None, gt=0)
     horario_id: int | None = Field(default=None, gt=0)
     id_empleado_biometrico: int | None = Field(default=None, gt=0)
     activo: bool | None = None
-
-    @field_validator("cedula")
-    @classmethod
-    def validar_cedula(cls, value: str | None) -> str | None:
-        """Summary: Revalida el formato cuando se modifica la cédula."""
-
-        if value is None:
-            return value
-        cedula = value.strip()
-        if not cedula.isdigit():
-            raise ValueError("cedula debe contener solamente dígitos")
-        return cedula
 
 
 class EmpleadoRead(BaseModel):

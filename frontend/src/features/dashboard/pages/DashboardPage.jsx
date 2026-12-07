@@ -8,7 +8,7 @@ import DashboardKpiCards from '../components/DashboardKpiCards'
 import ReportExportActions from '../components/ReportExportActions'
 import TardinessReportTable from '../components/TardinessReportTable'
 import { LogoutButton } from "../../../components/LogoutButton";
-import { useAuth } from '../../../context/AuthContext'
+import { useAuth } from '../../../context/useAuth'
 import {
   getDashboardSummary,
   getTardinessReport,

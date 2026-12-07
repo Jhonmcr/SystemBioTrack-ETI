@@ -11,7 +11,9 @@ import {
   listEmployees,
   listHorarios,
   syncEmployee,
+  updateCargo,
   updateEmployee,
+  updateHorario,
 } from '../services/personalService'
 
 const EMPTY_EMPLOYEE = {
@@ -189,6 +191,72 @@ export default function PersonalPage() {
     }
   }
 
+  async function editEmployee(employee) {
+    const nombre = window.prompt('Nombre', employee.nombre)
+    if (nombre === null) return
+    const apellido = window.prompt('Apellido', employee.apellido)
+    if (apellido === null) return
+    const cargoId = window.prompt('ID del cargo', String(employee.cargo_id))
+    if (cargoId === null) return
+    const horarioId = window.prompt('ID del horario', String(employee.horario_id))
+    if (horarioId === null) return
+
+    setError('')
+    setMessage('')
+    try {
+      await updateEmployee(employee.id, {
+        nombre: nombre.trim(),
+        apellido: apellido.trim(),
+        cargo_id: Number(cargoId),
+        horario_id: Number(horarioId),
+      })
+      setMessage('Empleado actualizado.')
+      await loadData()
+    } catch (editError) {
+      setError(editError.message)
+    }
+  }
+
+  async function editCargo(cargo) {
+    const nombre = window.prompt('Nombre del cargo', cargo.nombre_cargo)
+    if (nombre === null) return
+    setError('')
+    setMessage('')
+    try {
+      await updateCargo(cargo.id, nombre.trim())
+      setMessage('Cargo actualizado.')
+      await loadData()
+    } catch (editError) {
+      setError(editError.message)
+    }
+  }
+
+  async function editHorario(horario) {
+    const nombre = window.prompt('Nombre del horario', horario.nombre_horario)
+    if (nombre === null) return
+    const entrada = window.prompt('Hora de entrada (HH:MM)', horario.hora_entrada_teorica.slice(0, 5))
+    if (entrada === null) return
+    const salida = window.prompt('Hora de salida (HH:MM)', horario.hora_salida_teorica.slice(0, 5))
+    if (salida === null) return
+    const tolerancia = window.prompt('Tolerancia en minutos', String(horario.minutos_tolerancia))
+    if (tolerancia === null) return
+
+    setError('')
+    setMessage('')
+    try {
+      await updateHorario(horario.id, {
+        nombre_horario: nombre.trim(),
+        hora_entrada_teorica: `${entrada}:00`,
+        hora_salida_teorica: `${salida}:00`,
+        minutos_tolerancia: Number(tolerancia),
+      })
+      setMessage('Horario actualizado.')
+      await loadData()
+    } catch (editError) {
+      setError(editError.message)
+    }
+  }
+
   return (
     <main className="personal-page">
       <header className="personal-header">
@@ -244,7 +312,7 @@ export default function PersonalPage() {
                       <td>{employee.horario.nombre_horario}</td>
                       <td>{employee.id_empleado_biometrico || '—'}</td>
                       <td>{employee.activo ? 'Activo' : 'Inactivo'}</td>
-                      <td className="personal-actions"><button type="button" onClick={() => sync(employee)}>Sincronizar</button><button type="button" onClick={() => toggleEmployee(employee)}>{employee.activo ? 'Dar baja' : 'Reactivar'}</button><button type="button" className="danger" onClick={() => removeBiometric(employee)}>Eliminar terminal</button></td>
+                      <td className="personal-actions"><button type="button" onClick={() => sync(employee)}>Sincronizar</button><button type="button" onClick={() => toggleEmployee(employee)}>{employee.activo ? 'Dar baja' : 'Reactivar'}</button><button type="button" className="danger" onClick={() => removeBiometric(employee)}>Eliminar terminal</button><button type="button" onClick={() => editEmployee(employee)}>Editar</button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -257,7 +325,7 @@ export default function PersonalPage() {
       {section === 'cargos' && (
         <section className="personal-grid">
           <form className="personal-card" onSubmit={submitCargo}><h2>Nuevo cargo</h2><label>Nombre<select value={cargoName} onChange={(event) => setCargoName(event.target.value)} required><option value="">Seleccione</option><option>Administrativo</option><option>Docente</option></select></label><button type="submit">Crear cargo</button></form>
-          <div className="personal-card"><h2>Cargos</h2><ul>{cargos.map((cargo) => <li key={cargo.id}>{cargo.nombre_cargo}</li>)}</ul></div>
+          <div className="personal-card"><h2>Cargos</h2><ul>{cargos.map((cargo) => <li key={cargo.id}>{cargo.nombre_cargo} <button type="button" onClick={() => editCargo(cargo)}>Editar</button></li>)}</ul></div>
         </section>
       )}
 
@@ -271,7 +339,7 @@ export default function PersonalPage() {
             <label>Tolerancia (minutos)<input type="number" min="0" max="120" value={horarioForm.minutos_tolerancia} onChange={(event) => setHorarioForm((current) => ({ ...current, minutos_tolerancia: event.target.value }))} required /></label>
             <button type="submit">Crear horario</button>
           </form>
-          <div className="personal-card"><h2>Horarios</h2><ul>{horarios.map((horario) => <li key={horario.id}>{horario.nombre_horario}: {horario.hora_entrada_teorica}–{horario.hora_salida_teorica}, tolerancia {horario.minutos_tolerancia} min</li>)}</ul></div>
+          <div className="personal-card"><h2>Horarios</h2><ul>{horarios.map((horario) => <li key={horario.id}>{horario.nombre_horario}: {horario.hora_entrada_teorica}–{horario.hora_salida_teorica}, tolerancia {horario.minutos_tolerancia} min <button type="button" onClick={() => editHorario(horario)}>Editar</button></li>)}</ul></div>
         </section>
       )}
     </main>

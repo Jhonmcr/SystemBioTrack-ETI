@@ -25,12 +25,12 @@ CREATE TABLE usuario ( -- Crea la tabla 'usuario'
 
 CREATE TABLE cargo ( -- Crea la tabla 'cargo'
     id SERIAL PRIMARY KEY, -- ID único autoincremental para el cargo
-    nombre_cargo VARCHAR NOT NULL -- Nombre del cargo, campo obligatorio
+    nombre_cargo VARCHAR UNIQUE NOT NULL -- Nombre único del cargo
 );
 
 CREATE TABLE horario ( -- Crea la tabla 'horario'
-    id SERIAL PRIMARY KEY, -- ID único autoincremental para el horario
-    nombre_horario VARCHAR NOT NULL, -- Nombre descriptivo del turno u horario
+    id SERIAL PRIMARY KEY, -- ID único autoincremental del horario
+    nombre_horario VARCHAR UNIQUE NOT NULL, -- Nombre único del turno u horario
     hora_entrada_teorica TIME NOT NULL, -- Define la hora de entrada en formato de tiempo
     hora_salida_teorica TIME NOT NULL, -- Define la hora de salida en formato de tiempo
     minutos_tolerancia INTEGER NOT NULL DEFAULT 15 -- Define los minutos permitidos antes de considerar retardo

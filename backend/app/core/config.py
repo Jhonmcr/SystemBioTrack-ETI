@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     biometric_timeout: int = 8
     hikvision_mode: str = "mock"
     hikvision_mock_url: str = "http://127.0.0.1:8080"
+    jwt_secret_key: str = "clave-secreta-systembiotrack-2026"
+    jwt_algorithm: str = "HS256"
+    jwt_expire_minutes: int = 480
 
     jwt_secret_key: str = "clave-secreta-systembiotrack-2026"
     jwt_algorithm: str = "HS256"

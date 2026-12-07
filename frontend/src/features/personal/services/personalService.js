@@ -14,8 +14,13 @@ async function getHttpError(response) {
 }
 
 async function request(path, options = {}) {
+  const token = localStorage.getItem('sbt_token')
   const response = await fetch(`${API_V1_URL}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...options.headers },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options.headers,
+    },
     ...options,
   })
   if (!response.ok) throw await getHttpError(response)

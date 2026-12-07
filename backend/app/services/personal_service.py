@@ -157,12 +157,6 @@ def actualizar_empleado(db: Session, empleado_id: int, datos) -> Empleado:
     if not registro:
         raise PersonalNotFoundError("Empleado no encontrado")
 
-    if datos.cedula is not None:
-        cedula = datos.cedula.strip()
-        if db.query(Empleado).filter(Empleado.cedula == cedula, Empleado.id != empleado_id).first():
-            raise PersonalValidationError("La cédula ya está registrada")
-        registro.cedula = cedula
-
     if datos.nombre is not None:
         registro.nombre = datos.nombre.strip()
     if datos.apellido is not None:

@@ -27,3 +27,6 @@ WHERE NOT EXISTS (SELECT 1 FROM cargo WHERE id = 1);
 INSERT INTO cargo (id, nombre_cargo)
 SELECT 2, 'Docente'
 WHERE NOT EXISTS (SELECT 1 FROM cargo WHERE id = 2);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ux_cargo_nombre ON cargo (nombre_cargo);
+CREATE UNIQUE INDEX IF NOT EXISTS ux_horario_nombre ON horario (nombre_horario);
