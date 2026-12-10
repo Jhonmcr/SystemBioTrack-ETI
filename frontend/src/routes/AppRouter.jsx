@@ -3,6 +3,7 @@ import { ProtectedRoute } from "./ProtectedRoute";
 import { LoginPage } from "../features/auth/pages/LoginPage";
 import DashboardPage from "../features/dashboard/pages/DashboardPage";
 import PersonalPage from "../features/personal/pages/PersonalPage";
+import JustificativosPage from "../features/justificativos/pages/JustificativosPage";
 
 export function AppRouter() {
   return (
@@ -14,6 +15,7 @@ export function AppRouter() {
         {/* Rutas protegidas generales */}
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/justificativos" element={<JustificativosPage />} />
         </Route>
 
         {/* Rutas exclusivas por rol */}
