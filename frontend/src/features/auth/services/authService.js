@@ -1,9 +1,9 @@
 import { apiFetch } from "../../../services/api";
 
-export function loginRequest(correo, contrasena) {
+export function loginRequest(cedula, contrasena) {
   return apiFetch("/auth/login", {
     method: "POST",
-    body: JSON.stringify({ correo, contrasena }),
+    body: JSON.stringify({ cedula, contrasena }),
   });
 }
 

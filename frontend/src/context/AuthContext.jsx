@@ -27,10 +27,10 @@ export function AuthProvider({ children }) {
     verificarSesion();
   }, []);
 
-  const login = async (correo, contrasena) => {
+  const login = async (cedula, contrasena) => {
     const data = await apiFetch("/auth/login", {
       method: "POST",
-      body: JSON.stringify({ correo, contrasena }),
+      body: JSON.stringify({ cedula, contrasena }),
     });
     localStorage.setItem("sbt_token", data.access_token);
     setUsuario(data.usuario);

@@ -5,11 +5,14 @@ import {
   createCargo,
   createEmployee,
   createHorario,
+  createUser,
   deleteBiometricPerson,
   getBiometricDeviceInfo,
   listCargos,
   listEmployees,
   listHorarios,
+  listRoles,
+  listUsers,
   syncEmployee,
   updateCargo,
   updateEmployee,
@@ -41,16 +44,21 @@ export default function PersonalPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [deviceInfo, setDeviceInfo] = useState(null)
+  const [users, setUsers] = useState([])
+  const [roles, setRoles] = useState([])
+  const [userForm, setUserForm] = useState({ cedula: '', contrasena: '', rol_id: '' })
 
   useEffect(() => {
     let active = true
 
-    Promise.all([listEmployees(false), listCargos(), listHorarios()])
-      .then(([employeesData, cargosData, horariosData]) => {
+    Promise.all([listEmployees(false), listCargos(), listHorarios(), listUsers(), listRoles()])
+      .then(([employeesData, cargosData, horariosData, usersData, rolesData]) => {
         if (!active) return
         setEmployees(employeesData)
         setCargos(cargosData)
         setHorarios(horariosData)
+        setUsers(usersData)
+        setRoles(rolesData)
         setLoading(false)
       })
       .catch((loadError) => {
@@ -176,18 +184,40 @@ export default function PersonalPage() {
     setLoading(true)
     setError('')
     try {
-      const [employeesData, cargosData, horariosData] = await Promise.all([
+      const [employeesData, cargosData, horariosData, usersData, rolesData] = await Promise.all([
         listEmployees(false),
         listCargos(),
         listHorarios(),
+        listUsers(),
+        listRoles(),
       ])
       setEmployees(employeesData)
       setCargos(cargosData)
       setHorarios(horariosData)
+      setUsers(usersData)
+      setRoles(rolesData)
     } catch (loadError) {
       setError(loadError.message)
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function submitUser(event) {
+    event.preventDefault()
+    setError('')
+    setMessage('')
+    try {
+      await createUser({
+        cedula: userForm.cedula.trim(),
+        contrasena: userForm.contrasena,
+        rol_id: Number(userForm.rol_id),
+      })
+      setUserForm({ cedula: '', contrasena: '', rol_id: '' })
+      setMessage('Usuario creado con la cédula indicada.')
+      await loadData()
+    } catch (submitError) {
+      setError(submitError.message)
     }
   }
 
@@ -282,6 +312,7 @@ export default function PersonalPage() {
         <button type="button" className={section === 'empleados' ? 'active' : ''} onClick={() => setSection('empleados')}>Empleados</button>
         <button type="button" className={section === 'cargos' ? 'active' : ''} onClick={() => setSection('cargos')}>Cargos</button>
         <button type="button" className={section === 'horarios' ? 'active' : ''} onClick={() => setSection('horarios')}>Horarios</button>
+        <button type="button" className={section === 'usuarios' ? 'active' : ''} onClick={() => setSection('usuarios')}>Usuarios</button>
       </nav>
 
       {loading && <p>Cargando datos...</p>}
@@ -340,6 +371,32 @@ export default function PersonalPage() {
             <button type="submit">Crear horario</button>
           </form>
           <div className="personal-card"><h2>Horarios</h2><ul>{horarios.map((horario) => <li key={horario.id}>{horario.nombre_horario}: {horario.hora_entrada_teorica}–{horario.hora_salida_teorica}, tolerancia {horario.minutos_tolerancia} min <button type="button" onClick={() => editHorario(horario)}>Editar</button></li>)}</ul></div>
+        </section>
+      )}
+
+      {section === 'usuarios' && (
+        <section className="personal-grid">
+          <form className="personal-card" onSubmit={submitUser}>
+            <h2>Nuevo usuario</h2>
+            <label>Cédula<input inputMode="numeric" pattern="[0-9]+" value={userForm.cedula} onChange={(event) => setUserForm((current) => ({ ...current, cedula: event.target.value }))} required /></label>
+            <label>Contraseña<input type="password" minLength="4" value={userForm.contrasena} onChange={(event) => setUserForm((current) => ({ ...current, contrasena: event.target.value }))} required /></label>
+            <label>Rol<select value={userForm.rol_id} onChange={(event) => setUserForm((current) => ({ ...current, rol_id: event.target.value }))} required><option value="">Seleccione</option>{roles.map((rol) => <option key={rol.id} value={rol.id}>{rol.nombre_rol}</option>)}</select></label>
+            <button type="submit">Crear usuario</button>
+          </form>
+
+          <div className="personal-card personal-table-card">
+            <h2>Usuarios</h2>
+            <div className="personal-table-wrapper">
+              <table>
+                <thead><tr><th>Nombre</th><th>Cédula</th><th>Rol</th><th>Estado</th></tr></thead>
+                <tbody>
+                  {users.map((user) => (
+                    <tr key={user.id}><td>{user.nombre} {user.apellido}</td><td>{user.cedula}</td><td>{user.nombre_rol}</td><td>{user.activo ? 'Activo' : 'Inactivo'}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </section>
       )}
     </main>

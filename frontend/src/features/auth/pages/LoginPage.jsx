@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../context/useAuth";
 
 export function LoginPage() {
-  const [correo, setCorreo] = useState("");
+  const [cedula, setCedula] = useState("");
   const [contrasena, setContrasena] = useState("");
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -21,7 +21,7 @@ export function LoginPage() {
     setEnviando(true);
 
     try {
-      await login(correo, contrasena);
+      await login(cedula, contrasena);
       navigate("/dashboard");
     } catch (err) {
       setError(err.message);
@@ -37,16 +37,18 @@ export function LoginPage() {
 
       <form onSubmit={handleSubmit}>
         <div style={{ marginBottom: "1rem" }}>
-          <label htmlFor="correo" style={{ display: "block", marginBottom: "0.4rem" }}>
-            Correo institucional
+          <label htmlFor="cedula" style={{ display: "block", marginBottom: "0.4rem" }}>
+            Cédula
           </label>
           <input
-            id="correo"
-            type="email"
+            id="cedula"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]+"
             required
-            value={correo}
-            onChange={(e) => setCorreo(e.target.value)}
-            placeholder="usuario@eti.edu.ve"
+            value={cedula}
+            onChange={(e) => setCedula(e.target.value)}
+            placeholder="Ej. 12345678"
             style={{ width: "100%", padding: "0.6rem", boxSizing: "border-box" }}
           />
         </div>
@@ -67,7 +69,7 @@ export function LoginPage() {
         </div>
 
         {error && (
-          <div style={{ color: "#b91c1c", backgroundColor: "#fee2e2", padding: "0.6rem", borderRadius: "4px", marginBottom: "1rem" }}>
+          <div style={{ color: "#b91c1c", backgroundColor: "#fee2e2", padding: "0.6rem", borderRadius: "8px", marginBottom: "1rem" }}>
             {error}
           </div>
         )}

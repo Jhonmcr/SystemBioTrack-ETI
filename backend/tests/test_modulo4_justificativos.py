@@ -94,7 +94,6 @@ def Datos_Iniciales(Db_Sesion: Session) -> None:
             Usuario(
                 id=1,
                 empleado_id=1,
-                correo="revisor@example.test",
                 contrasena_hash="hash-de-prueba",
                 rol_id=1,
             ),

@@ -4,18 +4,19 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.security import crear_token_acceso, verificar_contrasena
-from app.db.models import Usuario
-from app.middleware.auth_middleware import obtener_db, obtener_usuario_actual
+from app.db.models import Empleado, Usuario
+from app.db.session import get_db
 from app.schemas.auth import EmpleadoResumen, LoginRequest, TokenResponse, UsuarioSesionResponse
+from app.middleware.auth_middleware import obtener_usuario_actual
 
 Router_Auth = APIRouter(prefix="/auth", tags=["auth"])
 
 
 def _serializar_usuario(usuario: Usuario) -> UsuarioSesionResponse:
     """Summary: Transforma el modelo ORM Usuario al esquema público de sesión."""
+
     return UsuarioSesionResponse(
         id=usuario.id,
-        correo=usuario.correo,
         rol_id=usuario.rol_id,
         nombre_rol=usuario.rol.nombre_rol,
         empleado=EmpleadoResumen(
@@ -28,19 +29,27 @@ def _serializar_usuario(usuario: Usuario) -> UsuarioSesionResponse:
 
 
 @Router_Auth.post("/login", response_model=TokenResponse)
-def iniciar_sesion(datos: LoginRequest, db: Session = Depends(obtener_db)) -> TokenResponse:
-    """Summary: Autentica al usuario por correo y contraseña y emite su JWT."""
+def iniciar_sesion(datos: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
+    """Summary: Autentica al usuario mediante la cédula y contraseña."""
+
     stmt = (
         select(Usuario)
+        .join(Usuario.empleado)
         .options(joinedload(Usuario.rol), joinedload(Usuario.empleado))
-        .where(Usuario.correo == datos.correo.lower().strip())
+        .where(Empleado.cedula == datos.cedula)
     )
     usuario = db.scalar(stmt)
 
-    if usuario is None or not verificar_contrasena(datos.contrasena, usuario.contrasena_hash):
+    if usuario is None or not usuario.empleado.activo:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Correo o contraseña incorrectos.",
+            detail="Cédula o contraseña incorrectos.",
+        )
+
+    if not verificar_contrasena(datos.contrasena, usuario.contrasena_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Cédula o contraseña incorrectos.",
         )
 
     token = crear_token_acceso({
@@ -59,4 +68,5 @@ def obtener_perfil_actual(
     usuario_actual: Usuario = Depends(obtener_usuario_actual),
 ) -> UsuarioSesionResponse:
     """Summary: Devuelve los datos vigentes del usuario dueño del token activo."""
+
     return _serializar_usuario(usuario_actual)

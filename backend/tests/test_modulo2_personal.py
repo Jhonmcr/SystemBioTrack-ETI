@@ -31,6 +31,8 @@ def Db_Sesion() -> Iterator[Session]:
     fabrica = sessionmaker(autocommit=False, autoflush=False, bind=motor)
     sesion = fabrica()
     sesion.add_all([
+        Rol(id=1, nombre_rol="Superadmin"),
+        Rol(id=2, nombre_rol="Administrador"),
         Cargo(id=1, nombre_cargo="Administrativo"),
         Cargo(id=2, nombre_cargo="Docente"),
         Horario(id=1, nombre_horario="Mañana", hora_entrada_teorica=time(7), hora_salida_teorica=time(12), minutos_tolerancia=15),
@@ -229,3 +231,33 @@ def test_actualizar_horario_con_rango_invalido(Cliente_Test: TestClient) -> None
         json={"hora_entrada_teorica": "23:00:00"},
     )
     assert respuesta.status_code == 422
+
+
+def test_crear_usuario_por_cedula_e_iniciar_sesion(Cliente_Test: TestClient) -> None:
+    """Summary: Crea una cuenta vinculada a la cédula y autentica sin correo."""
+
+    empleado = Cliente_Test.post("/api/v1/empleados", json={
+        "nombre": "María",
+        "apellido": "González",
+        "cedula": "24681357",
+        "cargo_id": 1,
+        "horario_id": 1,
+    })
+    assert empleado.status_code == 201
+
+    usuario = Cliente_Test.post("/api/v1/users", json={
+        "cedula": "24681357",
+        "contrasena": "Clave123",
+        "rol_id": 1,
+    })
+    assert usuario.status_code == 201
+    assert usuario.json()["cedula"] == "24681357"
+    assert "correo" not in usuario.json()
+
+    login = Cliente_Test.post("/api/v1/auth/login", json={
+        "cedula": "24681357",
+        "contrasena": "Clave123",
+    })
+    assert login.status_code == 200
+    assert login.json()["usuario"]["empleado"]["cedula"] == "24681357"
+    assert "correo" not in login.json()["usuario"]

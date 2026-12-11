@@ -14,7 +14,6 @@ CREATE TABLE rol ( -- Crea la tabla 'rol'
 CREATE TABLE usuario ( -- Crea la tabla 'usuario'
     id SERIAL PRIMARY KEY, -- Crea el ID único del usuario (autoincremental)
     empleado_id INTEGER NOT NULL UNIQUE, -- Guarda el ID del empleado (único para relación 1 a 1)
-    correo VARCHAR UNIQUE NOT NULL, -- Guarda el correo del usuario, debe ser único y obligatorio
     contrasena_hash VARCHAR NOT NULL, -- Guarda la contraseña encriptada obligatoriamente
     rol_id INTEGER NOT NULL -- Guarda el ID del rol al que pertenece este usuario
 );
@@ -119,8 +118,6 @@ ALTER TABLE ausencia ADD FOREIGN KEY (aprobado_por_usuario_id) REFERENCES usuari
 -- DATOS DE EJEMPLO (Datos Semilla)
 -- ==========================================
 
-INSERT INTO rol (id, nombre_rol) VALUES (1, 'Superadmin'), (2, 'Administrador'), (3, 'Operador'), (4, 'Dirección'); -- Define gestión global, administración institucional, operación diaria y dirección
-INSERT INTO cargo (id, nombre_cargo) VALUES (1, 'Administrativo'), (2, 'Docente'), (3, 'Obrero'); -- Inserta los tres cargos básicos
-INSERT INTO horario (id, nombre_horario, hora_entrada_teorica, hora_salida_teorica, minutos_tolerancia) VALUES (1, 'Mañana', '07:00:00', '12:00:00', 15), (2, 'Tarde', '13:00:00', '17:00:00', 15), (3, 'Mixto', '08:00:00', '16:00:00', 15); -- Inserta los turnos predefinidos
-INSERT INTO estatus_asistencia (id, nombre_estatus) VALUES (1, 'A Tiempo'), (2, 'Retrasado'), (3, 'Inasistente'); -- Inserta las calificaciones de asistencia
-INSERT INTO tipo_ausencia (id, nombre_tipo) VALUES (1, 'Justificativo'), (2, 'Permiso'), (3, 'Reposo'), (4, 'Falta Injustificada'); -- Inserta los tipos de inasistencias
+INSERT INTO rol (id, nombre_rol) VALUES (1, 'Superadmin'), (2, 'Administrador'), (3, 'Operador'), (4, 'Dirección');
+INSERT INTO cargo (id, nombre_cargo) VALUES (1, 'Administrativo'), (2, 'Docente');
+INSERT INTO horario (id, nombre_horario, hora_entrada_teorica, hora_salida_teorica, minutos_tolerancia) VALUES (1, 'Mañana', '07:00:00', '12:00:00', 15), (2, 'Tarde', '13:00:00', '17:00:00', 15), (3, 'Mixto', '08:00:00', '16:00:00', 15);

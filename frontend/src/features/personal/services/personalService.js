@@ -75,3 +75,15 @@ export function deleteBiometricPerson(id) {
 export function getBiometricDeviceInfo() {
   return request('/biometric/device-info')
 }
+
+export function listUsers() {
+  return request('/users')
+}
+
+export function listRoles() {
+  return request('/roles')
+}
+
+export function createUser(payload) {
+  return request('/users', { method: 'POST', body: JSON.stringify(payload) })
+}

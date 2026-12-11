@@ -1,45 +1,44 @@
-# SUMMARY: Define contratos de usuario centrados en empleados y sin campos académicos.
+# SUMMARY: Esquemas para crear y consultar usuarios vinculados a empleados por cédula.
 """Esquemas Pydantic para usuarios vinculados al personal institucional."""
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class UserCreate(BaseModel):
-    """Summary: Valida los datos básicos requeridos para un usuario empleado."""
+    """Summary: Crea una cuenta usando la cédula del empleado."""
 
-    # Se conservan los nombres HTTP existentes, pero solo con datos de personal.
-    employee_no: str = Field(
-        ...,
-        min_length=1,
-        max_length=50,
-        description="Número de empleado o identificación institucional.",
-    )
-    first_name: str = Field(
-        ...,
-        min_length=1,
-        max_length=100,
-        description="Nombre del empleado.",
-    )
-    last_name: str = Field(
-        ...,
-        min_length=1,
-        max_length=100,
-        description="Apellido del empleado.",
-    )
-    is_active: bool = Field(
-        default=True,
-        description="Indica si el usuario está activo y habilitado para asistencia.",
-    )
+    cedula: str = Field(..., min_length=1, max_length=20)
+    contrasena: str = Field(..., min_length=4, max_length=128)
+    rol_id: int = Field(..., gt=0)
+
+    @field_validator("cedula")
+    @classmethod
+    def validar_cedula(cls, value: str) -> str:
+        cedula = value.strip()
+        if not cedula.isdigit():
+            raise ValueError("La cédula debe contener solamente dígitos")
+        return cedula
 
 
 class UserRead(BaseModel):
-    """Summary: Representa los datos de usuario de personal expuestos por la API."""
+    """Summary: Expone la cuenta sin mostrar la contraseña."""
 
-    # La configuración acepta entidades ORM y no incluye grado ni sección académica.
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    employee_no: str
-    first_name: str
-    last_name: str
-    is_active: bool
+    empleado_id: int
+    rol_id: int
+    cedula: str
+    nombre: str
+    apellido: str
+    nombre_rol: str
+    activo: bool
+
+
+class RoleRead(BaseModel):
+    """Summary: Representa un rol disponible para asignar usuarios."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    nombre_rol: str

@@ -82,7 +82,7 @@ class Empleado(Base):
 
 
 class Usuario(Base):
-    """Summary: Mapea cuentas de acceso relacionadas con empleados y roles."""
+    """Summary: Mapea cuentas de acceso vinculadas a empleados y roles."""
 
     __tablename__ = "usuario"
 
@@ -90,7 +90,6 @@ class Usuario(Base):
     empleado_id: Mapped[int] = mapped_column(
         ForeignKey("empleado.id"), nullable=False, unique=True
     )
-    correo: Mapped[str] = mapped_column(String, nullable=False, unique=True)
     contrasena_hash: Mapped[str] = mapped_column(String, nullable=False)
     rol_id: Mapped[int] = mapped_column(ForeignKey("rol.id"), nullable=False)
 

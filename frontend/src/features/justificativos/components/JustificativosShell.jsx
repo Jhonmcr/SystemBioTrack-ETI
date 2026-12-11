@@ -51,7 +51,7 @@ export default function JustificativosShell({
   const [idsLeidos, setIdsLeidos] = useState(() => {
     try {
       const guardados = localStorage.getItem(
-        `sbt_notificaciones_leidas_${usuario?.id || usuario?.correo || "sesion"}`,
+        `sbt_notificaciones_leidas_${usuario?.id || usuario?.empleado?.cedula || "sesion"}`,
       );
       return guardados ? JSON.parse(guardados) : [];
     } catch {
@@ -66,9 +66,9 @@ export default function JustificativosShell({
   ]
     .filter(Boolean)
     .join(" ");
-  const nombreUsuario = nombreEmpleado || usuario?.correo || "Usuario";
+  const nombreUsuario = nombreEmpleado || usuario?.empleado?.cedula || "Usuario";
   const rolUsuario = usuario?.nombre_rol || "Sin rol";
-  const claveNotificaciones = `sbt_notificaciones_leidas_${usuario?.id || usuario?.correo || "sesion"}`;
+  const claveNotificaciones = `sbt_notificaciones_leidas_${usuario?.id || usuario?.empleado?.cedula || "sesion"}`;
   const noLeidas = notificaciones.filter(
     (notificacion) => !idsLeidos.includes(notificacion.id),
   ).length;
@@ -200,7 +200,7 @@ export default function JustificativosShell({
           {!sidebarColapsado && (
             <span className="justificativos-sesion-datos">
               <strong>{nombreUsuario}</strong>
-              <small>{rolUsuario}</small>
+              <small>{usuario?.empleado?.cedula || "Cédula no disponible"}</small>
             </span>
           )}
         </section>
@@ -364,7 +364,6 @@ export default function JustificativosShell({
                 >
                   <div className="justificativos-perfil-resumen">
                     <strong>{nombreUsuario}</strong>
-                    <small>{usuario?.correo || "Correo no disponible"}</small>
                     <span>Rol: {rolUsuario}</span>
                   </div>
                   <LogoutButton
